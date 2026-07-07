@@ -72,12 +72,54 @@ pub enum SyncCommand {
         #[arg(long, default_value = "bidirectional")]
         direction: SyncDirection,
     },
+    /// Preview sync changes without mutating either provider
+    Preview {
+        mapping_id: String,
+        #[arg(long, default_value = "source-wins")]
+        strategy: CliStrategy,
+        #[arg(long)]
+        demo: bool,
+    },
     /// Push changes from source to target
     Push {
         mapping_id: String,
         #[arg(long, default_value = "source-wins")]
         strategy: CliStrategy,
+        #[arg(long)]
+        demo: bool,
     },
     /// Show all sync mappings
     Status,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parses_sync_preview_subcommand() {
+        let cli = Cli::try_parse_from([
+            "neusym",
+            "sync",
+            "preview",
+            "JOB-1",
+            "--strategy",
+            "source-wins",
+            "--demo",
+        ])
+        .unwrap();
+
+        match cli.command {
+            Command::Sync {
+                action:
+                    SyncCommand::Preview {
+                        mapping_id, demo, ..
+                    },
+            } => {
+                assert_eq!(mapping_id, "JOB-1");
+                assert!(demo);
+            }
+            _ => panic!("expected preview command"),
+        }
+    }
 }

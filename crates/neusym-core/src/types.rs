@@ -39,30 +39,6 @@ pub enum SyncDirection {
     Bidirectional,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct SyncEvent {
-    pub mapping_id: String,
-    pub timestamp: DateTime<Utc>,
-    pub action: SyncAction,
-    pub fields_changed: Vec<String>,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
-#[serde(rename_all = "snake_case")]
-pub enum SyncAction {
-    Created,
-    Updated,
-    InSync,
-    Conflict {
-        field: String,
-        source: String,
-        target: String,
-    },
-    Failed {
-        reason: String,
-    },
-}
-
 #[derive(Clone, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum Credential {
@@ -118,20 +94,60 @@ pub enum FieldStrategy {
     Skip,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
-pub struct HealthReport {
-    pub providers: Vec<ProviderHealth>,
-    pub mappings_total: usize,
-    pub mappings_stale: usize,
-    pub conflicts_pending: usize,
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum SyncField {
+    Title,
+    Description,
+    Status,
+    Priority,
+    Labels,
+    Assignee,
+    ParentId,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
-pub struct ProviderHealth {
+pub struct FieldChange {
+    pub field: SyncField,
+    pub source_value: Option<serde_json::Value>,
+    pub target_value: Option<serde_json::Value>,
+    pub resolution: FieldStrategy,
+    pub will_update_target: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+pub struct SyncPlan {
+    pub mapping_id: String,
+    pub source: IssueRef,
+    pub target: IssueRef,
+    pub direction: SyncDirection,
+    pub strategy: ConflictStrategy,
+    pub changes: Vec<FieldChange>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum SyncDisposition {
+    InSync,
+    UpdatedTarget,
+    UpdatedSource,
+    ConflictDetected,
+    Noop,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+pub struct SyncOutcome {
+    pub mapping_id: String,
+    pub disposition: SyncDisposition,
+    pub applied_changes: Vec<SyncField>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+pub struct ProviderHealthSummary {
     pub provider: Provider,
     pub reachable: bool,
     pub latency_ms: Option<u64>,
-    pub error: Option<String>,
+    pub detail: Option<String>,
 }
 
 /// Normalized issue representation used for cross-provider comparison.
@@ -235,26 +251,48 @@ mod tests {
     }
 
     #[test]
-    fn sync_action_in_sync_serializes() {
-        let action = SyncAction::InSync;
-        let json = serde_json::to_string(&action).unwrap();
-        assert_eq!(json, r#""in_sync""#);
+    fn sync_plan_round_trips_through_json() {
+        let plan = SyncPlan {
+            mapping_id: "lin-1:jira-1".to_string(),
+            source: IssueRef {
+                provider: Provider::Linear,
+                project: "ENG".to_string(),
+                issue_id: "lin-1".to_string(),
+                identifier: "ENG-1".to_string(),
+            },
+            target: IssueRef {
+                provider: Provider::Jira,
+                project: "ENG".to_string(),
+                issue_id: "jira-1".to_string(),
+                identifier: "ENG-2".to_string(),
+            },
+            direction: SyncDirection::Bidirectional,
+            strategy: ConflictStrategy::SourceWins,
+            changes: vec![FieldChange {
+                field: SyncField::Title,
+                source_value: Some(serde_json::json!("source")),
+                target_value: Some(serde_json::json!("target")),
+                resolution: FieldStrategy::SourceWins,
+                will_update_target: true,
+            }],
+        };
+
+        let json = serde_json::to_string(&plan).unwrap();
+        let back: SyncPlan = serde_json::from_str(&json).unwrap();
+        assert_eq!(back.mapping_id, "lin-1:jira-1");
+        assert_eq!(back.changes.len(), 1);
     }
 
     #[test]
-    fn health_report_serializes() {
-        let report = HealthReport {
-            providers: vec![ProviderHealth {
-                provider: Provider::Linear,
-                reachable: true,
-                latency_ms: Some(42),
-                error: None,
-            }],
-            mappings_total: 5,
-            mappings_stale: 1,
-            conflicts_pending: 0,
+    fn sync_outcome_round_trips_through_json() {
+        let outcome = SyncOutcome {
+            mapping_id: "lin-1:jira-1".to_string(),
+            disposition: SyncDisposition::UpdatedTarget,
+            applied_changes: vec![SyncField::Title, SyncField::Status],
         };
-        let json = serde_json::to_string(&report).unwrap();
-        assert!(json.contains("\"reachable\":true"));
+
+        let json = serde_json::to_string(&outcome).unwrap();
+        let back: SyncOutcome = serde_json::from_str(&json).unwrap();
+        assert_eq!(back.applied_changes.len(), 2);
     }
 }

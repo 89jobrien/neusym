@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "algorithm": "sha256-normalized-core-contract-v1",
+  "surfaces": [
+    {
+      "name": "neusym-core-ports",
+      "path": "crates/neusym-core/src/ports.rs",
+      "hash": "d3fb55bc0c62f68686a2a52281ed5d62a6458b923cf268bc394196b46946d056"
+    }
+  ]
+}

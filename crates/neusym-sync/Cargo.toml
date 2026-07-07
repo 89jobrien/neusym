@@ -14,6 +14,7 @@ chrono = { workspace = true }
 tokio = { workspace = true }
 async-trait = { workspace = true }
 obfsck = { workspace = true }
+crux-types = { workspace = true }
 
 [dev-dependencies]
 tempfile = "3"

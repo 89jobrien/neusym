@@ -1,8 +1,9 @@
 use async_trait::async_trait;
+use crux_types::crux_value::Crux;
 
 use crate::{
-    ConflictStrategy, Credential, HealthReport, Mapping, NormalizedIssue, Provider, Result,
-    SyncDirection, SyncEvent,
+    ConflictStrategy, Credential, Mapping, NormalizedIssue, Provider, ProviderHealthSummary,
+    Result, SyncDirection, SyncOutcome, SyncPlan,
 };
 
 #[async_trait]
@@ -44,13 +45,16 @@ pub trait SyncOperations: Send + Sync {
         target: &str,
         direction: SyncDirection,
     ) -> Result<Mapping>;
-    async fn push(&self, mapping_id: &str, strategy: ConflictStrategy) -> Result<SyncEvent>;
+    async fn preview(&self, mapping_id: &str, strategy: ConflictStrategy)
+    -> Result<Crux<SyncPlan>>;
+    async fn push(&self, mapping_id: &str, strategy: ConflictStrategy)
+    -> Result<Crux<SyncOutcome>>;
     async fn status(&self) -> Result<Vec<Mapping>>;
 }
 
 #[async_trait]
 pub trait HealthCheck: Send + Sync {
-    async fn health(&self) -> Result<HealthReport>;
+    async fn health(&self) -> Result<Crux<Vec<ProviderHealthSummary>>>;
 }
 
 #[async_trait]

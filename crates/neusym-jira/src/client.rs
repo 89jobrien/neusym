@@ -62,12 +62,13 @@ impl IssueProvider for JiraClient {
             .query(&[("jql", &jql), ("maxResults", &"50".to_string())])
             .send()
             .await
-            .map_err(|e| NeusymError::Http(e.to_string()))?;
+            .map_err(|e| NeusymError::Http {
+                message: e.to_string(),
+            })?;
 
-        let json: serde_json::Value = resp
-            .json()
-            .await
-            .map_err(|e| NeusymError::Http(e.to_string()))?;
+        let json: serde_json::Value = resp.json().await.map_err(|e| NeusymError::Http {
+            message: e.to_string(),
+        })?;
 
         let issues = json["issues"]
             .as_array()
@@ -86,12 +87,13 @@ impl IssueProvider for JiraClient {
             .basic_auth(&self.email, Some(&self.api_token))
             .send()
             .await
-            .map_err(|e| NeusymError::Http(e.to_string()))?;
+            .map_err(|e| NeusymError::Http {
+                message: e.to_string(),
+            })?;
 
-        let i: serde_json::Value = resp
-            .json()
-            .await
-            .map_err(|e| NeusymError::Http(e.to_string()))?;
+        let i: serde_json::Value = resp.json().await.map_err(|e| NeusymError::Http {
+            message: e.to_string(),
+        })?;
 
         Ok(self.parse_issue(&i))
     }
@@ -126,16 +128,19 @@ impl IssueProvider for JiraClient {
             .json(&body)
             .send()
             .await
-            .map_err(|e| NeusymError::Http(e.to_string()))?;
+            .map_err(|e| NeusymError::Http {
+                message: e.to_string(),
+            })?;
 
-        let created: serde_json::Value = resp
-            .json()
-            .await
-            .map_err(|e| NeusymError::Http(e.to_string()))?;
+        let created: serde_json::Value = resp.json().await.map_err(|e| NeusymError::Http {
+            message: e.to_string(),
+        })?;
 
         let key = created["key"]
             .as_str()
-            .ok_or_else(|| NeusymError::Provider("Jira create: no key in response".to_string()))?;
+            .ok_or_else(|| NeusymError::Provider {
+                message: "Jira create: no key in response".to_string(),
+            })?;
         self.get(key).await
     }
 
@@ -146,9 +151,13 @@ impl IssueProvider for JiraClient {
             .basic_auth(&self.email, Some(&self.api_token))
             .send()
             .await
-            .map_err(|e| NeusymError::Http(e.to_string()))?
+            .map_err(|e| NeusymError::Http {
+                message: e.to_string(),
+            })?
             .error_for_status()
-            .map_err(|e| NeusymError::Http(e.to_string()))?;
+            .map_err(|e| NeusymError::Http {
+                message: e.to_string(),
+            })?;
         Ok(())
     }
 
@@ -178,7 +187,9 @@ impl IssueProvider for JiraClient {
             .json(&body)
             .send()
             .await
-            .map_err(|e| NeusymError::Http(e.to_string()))?;
+            .map_err(|e| NeusymError::Http {
+                message: e.to_string(),
+            })?;
 
         self.get(identifier).await
     }

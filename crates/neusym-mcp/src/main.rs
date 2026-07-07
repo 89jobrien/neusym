@@ -1,24 +1,11 @@
-mod cli;
-mod tools;
-
-use std::sync::Arc;
-
 use clap::Parser;
 use rmcp::ServiceExt;
 
 use neusym_core::ports::{HealthCheck, ProviderQuery, SyncOperations};
-use neusym_sync::{EnvCredentialResolver, FileOutputStore, JsonMappingStore, NeusymService};
 
-use crate::cli::{Cli, Command, SyncCommand};
-use crate::tools::NeusymMcp;
-
-fn build_service() -> Arc<NeusymService> {
-    Arc::new(NeusymService::new(
-        Box::new(EnvCredentialResolver),
-        Box::new(JsonMappingStore::new(JsonMappingStore::default_path())),
-        Box::new(FileOutputStore::new(FileOutputStore::default_path())),
-    ))
-}
+use neusym_mcp::cli::{Cli, Command, SyncCommand};
+use neusym_mcp::tools::NeusymMcp;
+use neusym_mcp::{build_service, print_health, print_preview, print_push};
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -89,16 +76,34 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                     );
                 }
             }
+            SyncCommand::Preview {
+                mapping_id,
+                strategy,
+                demo,
+            } => {
+                let svc = build_service();
+                let preview = svc
+                    .preview_with_mode(&mapping_id, strategy.into(), demo)
+                    .await?;
+                if cli.json {
+                    println!("{}", serde_json::to_string_pretty(&preview)?);
+                } else {
+                    print_preview(&preview);
+                }
+            }
             SyncCommand::Push {
                 mapping_id,
                 strategy,
+                demo,
             } => {
                 let svc = build_service();
-                let event = svc.push(&mapping_id, strategy.into()).await?;
+                let event = svc
+                    .push_with_mode(&mapping_id, strategy.into(), demo)
+                    .await?;
                 if cli.json {
                     println!("{}", serde_json::to_string_pretty(&event)?);
                 } else {
-                    println!("Pushed {}", event.mapping_id);
+                    print_push(&event);
                 }
             }
             SyncCommand::Status => {
@@ -122,18 +127,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             if cli.json {
                 println!("{}", serde_json::to_string_pretty(&report)?);
             } else {
-                for p in &report.providers {
-                    println!(
-                        "{:?}: {} ({}ms)",
-                        p.provider,
-                        if p.reachable { "OK" } else { "FAIL" },
-                        p.latency_ms.unwrap_or(0)
-                    );
-                }
-                println!(
-                    "Mappings: {} total, {} stale",
-                    report.mappings_total, report.mappings_stale
-                );
+                print_health(&report);
             }
         }
     }
