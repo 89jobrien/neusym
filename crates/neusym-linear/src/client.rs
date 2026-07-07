@@ -29,12 +29,13 @@ impl LinearClient {
             .json(&body)
             .send()
             .await
-            .map_err(|e| NeusymError::Http(e.to_string()))?;
+            .map_err(|e| NeusymError::Http {
+                message: e.to_string(),
+            })?;
 
-        let json: serde_json::Value = resp
-            .json()
-            .await
-            .map_err(|e| NeusymError::Http(e.to_string()))?;
+        let json: serde_json::Value = resp.json().await.map_err(|e| NeusymError::Http {
+            message: e.to_string(),
+        })?;
 
         Ok(json)
     }
@@ -61,12 +62,18 @@ impl LinearClient {
     }
 
     fn priority_to_int(label: &str) -> u8 {
+        // Linear's numeric priority scale (0 = No priority).
+        const URGENT: u8 = 1;
+        const HIGH: u8 = 2;
+        const MEDIUM: u8 = 3;
+        const LOW: u8 = 4;
+        const NONE: u8 = 0;
         match label.to_lowercase().as_str() {
-            "urgent" => 1,
-            "high" => 2,
-            "medium" => 3,
-            "low" => 4,
-            _ => 0,
+            "urgent" => URGENT,
+            "high" => HIGH,
+            "medium" => MEDIUM,
+            "low" => LOW,
+            _ => NONE,
         }
     }
 }
@@ -98,6 +105,7 @@ impl IssueProvider for LinearClient {
         Ok(issues)
     }
 
+    // qual:allow(iosp) reason: "HTTP I/O boundary — GraphQL call + response validation"
     async fn get(&self, identifier: &str) -> Result<NormalizedIssue> {
         let gql = format!(
             "query($filter: IssueFilter) {{ issues(filter: $filter, first: 1) {{ nodes {{ {} }} }} }}",
@@ -107,13 +115,14 @@ impl IssueProvider for LinearClient {
         let data = self.graphql(&gql, variables).await?;
         let node = &data["data"]["issues"]["nodes"][0];
         if node.is_null() {
-            return Err(NeusymError::Provider(format!(
-                "Linear issue not found: {identifier}"
-            )));
+            return Err(NeusymError::Provider {
+                message: format!("Linear issue not found: {identifier}"),
+            });
         }
         Ok(Self::parse_issue(node))
     }
 
+    // qual:allow(iosp) reason: "HTTP I/O boundary — GraphQL mutation + response validation"
     async fn create(&self, issue: &NormalizedIssue) -> Result<NormalizedIssue> {
         let gql = format!(
             "mutation($input: IssueCreateInput!) {{ issueCreate(input: $input) {{ success issue {{ {} }} }} }}",
@@ -134,9 +143,9 @@ impl IssueProvider for LinearClient {
         {
             Ok(Self::parse_issue(&data["data"]["issueCreate"]["issue"]))
         } else {
-            Err(NeusymError::Provider(
-                "Linear issueCreate failed".to_string(),
-            ))
+            Err(NeusymError::Provider {
+                message: "Linear issueCreate failed".to_string(),
+            })
         }
     }
 
@@ -145,11 +154,14 @@ impl IssueProvider for LinearClient {
             .graphql("query { viewer { id } }", serde_json::json!({}))
             .await?;
         if data["data"]["viewer"]["id"].is_null() {
-            return Err(NeusymError::Provider("Linear viewer query failed".into()));
+            return Err(NeusymError::Provider {
+                message: "Linear viewer query failed".into(),
+            });
         }
         Ok(())
     }
 
+    // qual:allow(iosp) reason: "HTTP I/O boundary — GraphQL mutation + response validation"
     async fn update(&self, identifier: &str, issue: &NormalizedIssue) -> Result<NormalizedIssue> {
         let gql = format!(
             "mutation($id: String!, $input: IssueUpdateInput!) {{ issueUpdate(id: $id, input: $input) {{ success issue {{ {} }} }} }}",
@@ -173,9 +185,9 @@ impl IssueProvider for LinearClient {
         {
             Ok(Self::parse_issue(&data["data"]["issueUpdate"]["issue"]))
         } else {
-            Err(NeusymError::Provider(
-                "Linear issueUpdate failed".to_string(),
-            ))
+            Err(NeusymError::Provider {
+                message: "Linear issueUpdate failed".to_string(),
+            })
         }
     }
 }

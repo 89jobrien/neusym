@@ -4,6 +4,10 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 
+[lib]
+name = "neusym_mcp"
+path = "src/lib.rs"
+
 [[bin]]
 name = "neusym"
 path = "src/main.rs"
@@ -22,3 +26,7 @@ schemars = { workspace = true }
 async-trait = { workspace = true }
 clap = { workspace = true }
 obfsck = { workspace = true }
+crux-types = { workspace = true }
+
+[dev-dependencies]
+chrono = { workspace = true }

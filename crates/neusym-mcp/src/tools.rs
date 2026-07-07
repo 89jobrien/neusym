@@ -1,8 +1,7 @@
 use std::sync::Arc;
 
 use obfsck::ObfuscationLevel;
-use rmcp::model::RawContent;
-use rmcp::model::*;
+use rmcp::model::{CallToolResult, Content, RawContent};
 use rmcp::{ServerHandler, tool};
 use schemars::JsonSchema;
 use serde::Deserialize;
@@ -10,6 +9,23 @@ use serde::Deserialize;
 use neusym_core::ports::{HealthCheck, ProviderQuery, SyncOperations};
 use neusym_core::{ConflictStrategy, Credential, Provider, SyncDirection};
 use neusym_sync::NeusymService;
+
+/// Serialize a service result into a scrubbed MCP tool response.
+///
+/// Ok values become a pretty-printed JSON success payload; errors become an
+/// error payload carrying the message. Either way the text is passed through
+/// `scrub_result` before returning.
+fn respond<T: serde::Serialize>(
+    result: neusym_core::Result<T>,
+) -> Result<CallToolResult, rmcp::Error> {
+    let call = match result {
+        Ok(value) => CallToolResult::success(vec![Content::text(
+            serde_json::to_string_pretty(&value).unwrap_or_default(),
+        )]),
+        Err(e) => CallToolResult::error(vec![Content::text(e.to_string())]),
+    };
+    Ok(scrub_result(call))
+}
 
 fn scrub_result(result: CallToolResult) -> CallToolResult {
     let content = result
@@ -80,6 +96,17 @@ pub struct PushArgs {
     pub mapping_id: String,
     #[serde(default = "default_strategy")]
     pub strategy: ConflictStrategy,
+    #[serde(default)]
+    pub demo: bool,
+}
+
+#[derive(Debug, Deserialize, JsonSchema)]
+pub struct PreviewArgs {
+    pub mapping_id: String,
+    #[serde(default = "default_strategy")]
+    pub strategy: ConflictStrategy,
+    #[serde(default)]
+    pub demo: bool,
 }
 
 fn default_strategy() -> ConflictStrategy {
@@ -150,85 +177,90 @@ impl NeusymMcp {
     #[tool(description = "Search issues in a provider (Linear or Jira)")]
     async fn search(&self, #[tool(aggr)] args: SearchArgs) -> Result<CallToolResult, rmcp::Error> {
         let creds = extract_credential(args.provider, &args);
-        let result = match self.service.search(args.provider, &args.query, creds).await {
-            Ok(issues) => CallToolResult::success(vec![Content::text(
-                serde_json::to_string_pretty(&issues).unwrap_or_default(),
-            )]),
-            Err(e) => CallToolResult::error(vec![Content::text(e.to_string())]),
-        };
-        Ok(scrub_result(result))
+        respond(self.service.search(args.provider, &args.query, creds).await)
     }
 
     #[tool(description = "Get a single issue by identifier")]
     async fn get(&self, #[tool(aggr)] args: GetArgs) -> Result<CallToolResult, rmcp::Error> {
         let creds = extract_credential(args.provider, &args);
-        let result = match self
-            .service
-            .get(args.provider, &args.identifier, creds)
-            .await
-        {
-            Ok(issue) => CallToolResult::success(vec![Content::text(
-                serde_json::to_string_pretty(&issue).unwrap_or_default(),
-            )]),
-            Err(e) => CallToolResult::error(vec![Content::text(e.to_string())]),
-        };
-        Ok(scrub_result(result))
+        respond(
+            self.service
+                .get(args.provider, &args.identifier, creds)
+                .await,
+        )
     }
 
     #[tool(description = "Link two issues for bidirectional sync")]
     async fn sync_link(&self, #[tool(aggr)] args: LinkArgs) -> Result<CallToolResult, rmcp::Error> {
-        let result = match self
-            .service
-            .link(
-                args.source_provider,
-                &args.source,
-                args.target_provider,
-                &args.target,
-                args.direction,
-            )
-            .await
-        {
-            Ok(mapping) => CallToolResult::success(vec![Content::text(
-                serde_json::to_string_pretty(&mapping).unwrap_or_default(),
-            )]),
-            Err(e) => CallToolResult::error(vec![Content::text(e.to_string())]),
-        };
-        Ok(scrub_result(result))
+        respond(
+            self.service
+                .link(
+                    args.source_provider,
+                    &args.source,
+                    args.target_provider,
+                    &args.target,
+                    args.direction,
+                )
+                .await,
+        )
     }
 
     #[tool(description = "Push changes from source to target provider")]
     async fn sync_push(&self, #[tool(aggr)] args: PushArgs) -> Result<CallToolResult, rmcp::Error> {
-        let result = match self.service.push(&args.mapping_id, args.strategy).await {
-            Ok(event) => CallToolResult::success(vec![Content::text(
-                serde_json::to_string_pretty(&event).unwrap_or_default(),
-            )]),
-            Err(e) => CallToolResult::error(vec![Content::text(e.to_string())]),
-        };
-        Ok(scrub_result(result))
+        respond(
+            self.service
+                .push_with_mode(&args.mapping_id, args.strategy, args.demo)
+                .await,
+        )
+    }
+
+    #[tool(description = "Preview sync changes without mutating either provider")]
+    async fn sync_preview(
+        &self,
+        #[tool(aggr)] args: PreviewArgs,
+    ) -> Result<CallToolResult, rmcp::Error> {
+        respond(
+            self.service
+                .preview_with_mode(&args.mapping_id, args.strategy, args.demo)
+                .await,
+        )
     }
 
     #[tool(description = "Show all sync mappings and drift state")]
     async fn sync_status(&self) -> Result<CallToolResult, rmcp::Error> {
-        let result = match self.service.status().await {
-            Ok(mappings) => CallToolResult::success(vec![Content::text(
-                serde_json::to_string_pretty(&mappings).unwrap_or_default(),
-            )]),
-            Err(e) => CallToolResult::error(vec![Content::text(e.to_string())]),
-        };
-        Ok(scrub_result(result))
+        respond(self.service.status().await)
     }
 
     #[tool(description = "Health check for providers and sync mappings")]
     async fn sync_health(&self) -> Result<CallToolResult, rmcp::Error> {
-        let result = match self.service.health().await {
-            Ok(report) => CallToolResult::success(vec![Content::text(
-                serde_json::to_string_pretty(&report).unwrap_or_default(),
-            )]),
-            Err(e) => CallToolResult::error(vec![Content::text(e.to_string())]),
-        };
-        Ok(scrub_result(result))
+        respond(self.service.health().await)
     }
 }
 
 #[tool(tool_box)]
 impl ServerHandler for NeusymMcp {}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn preview_args_default_strategy_is_source_wins() {
+        let args: PreviewArgs = serde_json::from_value(serde_json::json!({
+            "mapping_id": "JOB-1"
+        }))
+        .unwrap();
+
+        assert!(matches!(args.strategy, ConflictStrategy::SourceWins));
+    }
+
+    #[test]
+    fn default_strategy_is_source_wins() {
+        assert!(matches!(default_strategy(), ConflictStrategy::SourceWins));
+    }
+
+    #[test]
+    fn default_direction_is_bidirectional() {
+        assert!(matches!(default_direction(), SyncDirection::Bidirectional));
+    }
+}

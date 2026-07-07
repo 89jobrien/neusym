@@ -39,7 +39,9 @@ impl IssueProvider for InMemoryProvider {
             .iter()
             .find(|i| i.identifier == identifier)
             .cloned()
-            .ok_or_else(|| NeusymError::MappingNotFound(identifier.to_string()))
+            .ok_or_else(|| NeusymError::MappingNotFound {
+                mapping_id: identifier.to_string(),
+            })
     }
 
     async fn create(&self, issue: &NormalizedIssue) -> Result<NormalizedIssue> {
@@ -57,7 +59,9 @@ impl IssueProvider for InMemoryProvider {
         let pos = issues
             .iter()
             .position(|i| i.identifier == identifier)
-            .ok_or_else(|| NeusymError::MappingNotFound(identifier.to_string()))?;
+            .ok_or_else(|| NeusymError::MappingNotFound {
+                mapping_id: identifier.to_string(),
+            })?;
         let updated = NormalizedIssue {
             id: issues[pos].id.clone(),
             identifier: identifier.to_string(),

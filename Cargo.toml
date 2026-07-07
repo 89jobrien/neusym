@@ -5,6 +5,7 @@ members = [
     "crates/neusym-jira",
     "crates/neusym-sync",
     "crates/neusym-mcp",
+    "xtask"
 ]
 resolver = "3"
 

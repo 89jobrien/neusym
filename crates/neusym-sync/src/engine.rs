@@ -1,7 +1,11 @@
 use chrono::Utc;
+use crux_types::crux_value::Crux;
+use crux_types::id::CruxId;
+use crux_types::step::{Step, StepKind, StepStatus};
 use neusym_core::ports::{IssueProvider, MappingStore};
 use neusym_core::{
-    IssueRef, Mapping, NormalizedIssue, Result, SyncAction, SyncDirection, SyncEvent,
+    IssueRef, Mapping, NormalizedIssue, Result, SyncDirection, SyncDisposition, SyncField,
+    SyncOutcome,
 };
 
 pub struct SyncEngine {
@@ -46,21 +50,39 @@ impl SyncEngine {
         mapping: &Mapping,
         source_provider: &dyn IssueProvider,
         target_provider: &dyn IssueProvider,
-    ) -> Result<SyncEvent> {
+    ) -> Result<Crux<SyncOutcome>> {
         let source_issue = source_provider.get(&mapping.source.identifier).await?;
         let _updated = target_provider
             .update(&mapping.target.identifier, &source_issue)
             .await?;
 
-        Ok(SyncEvent {
-            mapping_id: mapping.id.clone(),
-            timestamp: Utc::now(),
-            action: SyncAction::Updated,
-            fields_changed: vec![
-                "title".to_string(),
-                "description".to_string(),
-                "status".to_string(),
-            ],
+        Ok(Crux {
+            id: CruxId::new(),
+            agent: "neusym-sync-engine".to_string(),
+            value: Ok(SyncOutcome {
+                mapping_id: mapping.id.clone(),
+                disposition: SyncDisposition::UpdatedTarget,
+                applied_changes: vec![SyncField::Title, SyncField::Description, SyncField::Status],
+            }),
+            steps: vec![Step {
+                name: "push".to_string(),
+                kind: StepKind::Plain,
+                status: StepStatus::Ok,
+                confidence: 1.0,
+                started_at: Utc::now(),
+                duration_ms: 0,
+                input_hash: 0,
+                content_hash: None,
+                output: None,
+                error: None,
+                attempt: 1,
+                events: vec![],
+                metadata: std::collections::HashMap::new(),
+                findings: vec![],
+            }],
+            children: vec![],
+            started_at: Utc::now(),
+            finished_at: Some(Utc::now()),
         })
     }
 
