@@ -1,3 +1,5 @@
+//! Redacted JSON output persisted under the neusym context directory.
+
 use async_trait::async_trait;
 use std::path::{Path, PathBuf};
 
@@ -12,12 +14,14 @@ pub struct FileOutputStore {
 }
 
 impl FileOutputStore {
+    /// Creates a file output store rooted at `ctx_dir`.
     pub fn new(ctx_dir: impl Into<PathBuf>) -> Self {
         Self {
             ctx_dir: ctx_dir.into(),
         }
     }
 
+    /// Returns `$HOME/.ctx/neusym`, falling back to the current directory.
     pub fn default_path() -> PathBuf {
         let home = std::env::var("HOME").unwrap_or_else(|_| ".".to_string());
         Path::new(&home).join(".ctx").join("neusym")

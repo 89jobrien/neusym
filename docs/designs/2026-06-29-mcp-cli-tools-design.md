@@ -323,7 +323,7 @@ pub enum SyncCommand {
 
 ## .ctx Output Layout
 
-```
+```text
 .ctx/
   neusym/
     mappings.json       # MappingStore data (read/write)
@@ -408,7 +408,7 @@ Reusable test suites for each port trait, run against every impl:
 
 ## Dependency Graph (post-design)
 
-```
+```text
 neusym-core          (types, port traits, errors)
   neusym-linear      (IssueProvider impl)
   neusym-jira        (IssueProvider impl)

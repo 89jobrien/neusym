@@ -1,3 +1,5 @@
+//! MCP service construction and human-readable CLI output helpers.
+
 pub mod cli;
 pub mod tools;
 
@@ -38,6 +40,7 @@ pub fn crux_is_demo<T>(value: &Crux<T>) -> bool {
     value.steps.iter().any(|step| step.name == "demo_mode")
 }
 
+/// Prints a sync preview or its traced error in human-readable form.
 pub fn print_preview(plan: &Crux<SyncPlan>) {
     let demo = crux_is_demo(plan);
     match plan.value() {
@@ -59,6 +62,7 @@ pub fn print_preview(plan: &Crux<SyncPlan>) {
     }
 }
 
+/// Prints a sync outcome or its traced error in human-readable form.
 pub fn print_push(outcome: &Crux<SyncOutcome>) {
     let demo = crux_is_demo(outcome);
     match outcome.value() {
@@ -72,6 +76,7 @@ pub fn print_push(outcome: &Crux<SyncOutcome>) {
     }
 }
 
+/// Prints provider reachability and latency from a successful health report.
 pub fn print_health(report: &Crux<Vec<ProviderHealthSummary>>) {
     if let Ok(report) = report.value() {
         for provider in report {
@@ -85,6 +90,7 @@ pub fn print_health(report: &Crux<Vec<ProviderHealthSummary>>) {
     }
 }
 
+/// Renders a pipeline error through neusym's diagnostic reporter.
 pub fn print_crux_error(error: &CruxErr) {
     eprintln!(
         "{:?}",

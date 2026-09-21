@@ -1,3 +1,5 @@
+//! Command-line argument model for provider queries and sync operations.
+
 use clap::{Parser, Subcommand, ValueEnum};
 use neusym_core::{ConflictStrategy, Provider, SyncDirection};
 

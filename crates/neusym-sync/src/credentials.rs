@@ -1,3 +1,5 @@
+//! Provider credential resolution from process environment variables.
+
 use async_trait::async_trait;
 use neusym_core::ports::CredentialResolver;
 use neusym_core::{Credential, NeusymError, Provider, Result};

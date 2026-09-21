@@ -1,3 +1,5 @@
+//! MCP tool handlers for provider queries, synchronization, and health checks.
+
 use std::sync::Arc;
 
 use obfsck::ObfuscationLevel;
@@ -52,6 +54,7 @@ pub struct NeusymMcp {
 }
 
 impl NeusymMcp {
+    /// Exposes `service` through the neusym MCP tool set.
     pub fn new(service: Arc<NeusymService>) -> Self {
         Self { service }
     }

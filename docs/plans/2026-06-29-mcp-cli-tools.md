@@ -44,7 +44,7 @@ MCP tools and CLI subcommands from a single `neusym` binary.
 
 3. Verify:
 
-   ```
+   ```text
    cargo check --workspace   -> compiles
    ```
 
@@ -192,7 +192,7 @@ MCP tools and CLI subcommands from a single `neusym` binary.
 
 3. Verify:
 
-   ```
+   ```text
    cargo nextest run -p neusym-core         -> all green
    cargo clippy -p neusym-core -- -D warnings -> zero warnings
    ```
@@ -242,7 +242,7 @@ MCP tools and CLI subcommands from a single `neusym` binary.
 
 3. Verify:
 
-   ```
+   ```text
    cargo nextest run -p neusym-core         -> all green
    cargo clippy -p neusym-core -- -D warnings -> zero warnings
    ```
@@ -362,7 +362,7 @@ MCP tools and CLI subcommands from a single `neusym` binary.
 
 2. Verify:
 
-   ```
+   ```text
    cargo check -p neusym-core              -> compiles
    cargo clippy -p neusym-core -- -D warnings -> zero warnings
    ```
@@ -542,7 +542,7 @@ MCP tools and CLI subcommands from a single `neusym` binary.
 
 5. Verify:
 
-   ```
+   ```text
    cargo check -p neusym-linear             -> compiles
    cargo clippy -p neusym-linear -- -D warnings -> zero warnings
    ```
@@ -734,7 +734,7 @@ MCP tools and CLI subcommands from a single `neusym` binary.
 
 4. Verify:
 
-   ```
+   ```text
    cargo check -p neusym-jira               -> compiles
    cargo clippy -p neusym-jira -- -D warnings -> zero warnings
    ```
@@ -1045,7 +1045,7 @@ MCP tools and CLI subcommands from a single `neusym` binary.
 
 8. Verify:
 
-   ```
+   ```text
    cargo nextest run -p neusym-sync         -> all green
    cargo clippy -p neusym-sync -- -D warnings -> zero warnings
    ```
@@ -1606,7 +1606,7 @@ MCP tools and CLI subcommands from a single `neusym` binary.
 
 3. Verify:
 
-   ```
+   ```text
    cargo nextest run -p neusym-sync         -> all green
    cargo clippy -p neusym-sync -- -D warnings -> zero warnings
    ```
@@ -1712,7 +1712,7 @@ MCP tools and CLI subcommands from a single `neusym` binary.
 
 2. Verify:
 
-   ```
+   ```text
    cargo check -p neusym-sync               -> compiles
    cargo clippy -p neusym-sync -- -D warnings -> zero warnings
    ```
@@ -2006,7 +2006,7 @@ MCP tools and CLI subcommands from a single `neusym` binary.
 
 3. Verify:
 
-   ```
+   ```text
    cargo check -p neusym-mcp               -> compiles
    cargo clippy -p neusym-mcp -- -D warnings -> zero warnings
    ```
@@ -2323,7 +2323,7 @@ MCP tools and CLI subcommands from a single `neusym` binary.
 
 4. Verify:
 
-   ```
+   ```text
    cargo check -p neusym-mcp               -> compiles
    cargo clippy -p neusym-mcp -- -D warnings -> zero warnings
    ```
@@ -2507,7 +2507,7 @@ MCP tools and CLI subcommands from a single `neusym` binary.
 
 4. Verify:
 
-   ```
+   ```text
    cargo nextest run -p neusym-core         -> all green
    cargo clippy -p neusym-core -- -D warnings -> zero warnings
    ```

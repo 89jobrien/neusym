@@ -8,7 +8,13 @@
 use std::process::{Command, exit};
 
 fn main() {
-    let args: Vec<String> = std::env::args().skip(1).collect();
+    let mut args: Vec<String> = std::env::args().skip(1).collect();
+    if matches!(
+        args.first().map(String::as_str),
+        Some("pre-commit" | "pre-push")
+    ) {
+        args.insert(0, "check".to_string());
+    }
 
     // Try running taskit directly first
     match Command::new("taskit").args(&args).status() {

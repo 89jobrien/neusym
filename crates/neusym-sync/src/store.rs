@@ -1,3 +1,5 @@
+//! JSON-file persistence for issue mappings.
+
 use async_trait::async_trait;
 use std::path::{Path, PathBuf};
 
@@ -11,10 +13,12 @@ pub struct JsonMappingStore {
 }
 
 impl JsonMappingStore {
+    /// Creates a mapping store backed by `path`.
     pub fn new(path: impl Into<PathBuf>) -> Self {
         Self { path: path.into() }
     }
 
+    /// Returns `$HOME/.ctx/neusym/mappings.json`, falling back to the current directory.
     pub fn default_path() -> PathBuf {
         let home = std::env::var("HOME").unwrap_or_else(|_| ".".to_string());
         Path::new(&home)

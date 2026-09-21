@@ -1,3 +1,5 @@
+//! Command-line and stdio MCP server entry point for neusym.
+
 use clap::Parser;
 use rmcp::ServiceExt;
 

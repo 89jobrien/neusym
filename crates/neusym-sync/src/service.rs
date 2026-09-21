@@ -1,3 +1,5 @@
+//! Application service coordinating providers, mappings, traces, and output logs.
+
 use std::collections::BTreeMap;
 use std::sync::Arc;
 use std::time::Instant;
@@ -31,6 +33,7 @@ pub struct NeusymService {
 }
 
 impl NeusymService {
+    /// Creates a service using the built-in Linear and Jira client factory.
     pub fn new(
         resolver: Box<dyn CredentialResolver>,
         mapping_store: Box<dyn MappingStore>,
@@ -44,6 +47,7 @@ impl NeusymService {
         )
     }
 
+    /// Creates a service with an injectable provider factory for testing or extension.
     pub fn with_provider_factory(
         resolver: Box<dyn CredentialResolver>,
         mapping_store: Box<dyn MappingStore>,
@@ -73,6 +77,7 @@ impl NeusymService {
         (self.provider_factory)(creds)
     }
 
+    /// Builds a live or simulated sync plan for a stored mapping.
     pub async fn preview_with_mode(
         &self,
         mapping_id: &str,
@@ -85,6 +90,7 @@ impl NeusymService {
         self.preview_live(mapping_id, strategy).await
     }
 
+    /// Applies or simulates a sync strategy for a stored mapping.
     pub async fn push_with_mode(
         &self,
         mapping_id: &str,

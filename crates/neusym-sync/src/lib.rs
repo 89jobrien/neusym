@@ -1,3 +1,5 @@
+//! Synchronization orchestration, credential resolution, and file-backed stores.
+
 mod credentials;
 mod engine;
 mod output;

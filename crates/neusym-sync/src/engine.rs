@@ -1,3 +1,5 @@
+//! Low-level mapping creation and one-way issue push operations.
+
 use chrono::Utc;
 use crux_types::crux_value::Crux;
 use crux_types::id::CruxId;
@@ -13,10 +15,12 @@ pub struct SyncEngine {
 }
 
 impl SyncEngine {
+    /// Creates an engine backed by the supplied mapping store.
     pub fn new(store: Box<dyn MappingStore>) -> Self {
         Self { store }
     }
 
+    /// Creates and persists a mapping between two normalized issues.
     pub async fn link(
         &self,
         source: &NormalizedIssue,
@@ -45,6 +49,7 @@ impl SyncEngine {
         Ok(mapping)
     }
 
+    /// Copies source fields to the mapped target and records a successful trace.
     pub async fn push(
         &self,
         mapping: &Mapping,
@@ -86,6 +91,7 @@ impl SyncEngine {
         })
     }
 
+    /// Loads all mappings from the configured store.
     pub async fn status(&self) -> Result<Vec<Mapping>> {
         self.store.load().await
     }

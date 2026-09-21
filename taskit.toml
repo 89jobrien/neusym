@@ -1,0 +1,85 @@
+[workspace]
+crates = [
+  { dir = "crates/neusym-core", pkg = "neusym-core" },
+  { dir = "crates/neusym-linear", pkg = "neusym-linear" },
+  { dir = "crates/neusym-jira", pkg = "neusym-jira" },
+  { dir = "crates/neusym-sync", pkg = "neusym-sync" },
+  { dir = "crates/neusym-mcp", pkg = "neusym-mcp" },
+]
+# offline_skip = "test(/.*network.*/)"
+
+
+[[workspace.propagation]]
+source = "neusym-core"
+dependents = ["neusym-linear", "neusym-jira", "neusym-sync", "neusym-mcp"]
+
+[[workspace.propagation]]
+source = "neusym-jira"
+dependents = ["neusym-sync", "neusym-mcp"]
+
+[[workspace.propagation]]
+source = "neusym-linear"
+dependents = ["neusym-sync", "neusym-mcp"]
+
+[[workspace.propagation]]
+source = "neusym-sync"
+dependents = ["neusym-mcp"]
+
+[protocol]
+# lockfile = "taskit-protocol.lock"
+
+[[protocol.surfaces]]
+name = "neusym-core-ports"
+path = "crates/neusym-core/src/ports.rs"
+
+# Coverage enforcement: run `taskit coverage` to check.
+#
+# [coverage]
+# crate_name = "my-crate"
+# threshold = 80.0
+
+[ci]
+# cruxfile = "Cruxfile"
+
+[[ci.steps]]
+name = "self-check"
+cmd = "self-check"
+gate = true
+
+[[ci.steps]]
+name = "fmt --check"
+cmd = "fmt --check"
+gate = false
+
+[[ci.steps]]
+name = "lint"
+cmd = "lint"
+gate = false
+
+[[ci.steps]]
+name = "compile-tests"
+cmd = "compile-tests"
+gate = false
+
+[[ci.steps]]
+name = "test"
+cmd = "test"
+gate = false
+
+[[ci.steps]]
+name = "check-deps"
+cmd = "check-deps"
+gate = false
+
+[[ci.steps]]
+name = "check-protocol-drift"
+cmd = "check-protocol-drift"
+gate = false
+
+# Git flow: main (stable) -> staging (work) -> release (publish) -> main
+# These are the defaults; uncomment to customize branch names.
+#
+# [flow]
+# main = "main"
+# staging = "staging"
+# release = "release"

@@ -1,3 +1,5 @@
+//! Linear GraphQL implementation of the issue-provider boundary.
+
 use async_trait::async_trait;
 use neusym_core::{NeusymError, NormalizedIssue, Provider, Result, ports::IssueProvider};
 use reqwest::Client;
@@ -8,6 +10,7 @@ pub struct LinearClient {
 }
 
 impl LinearClient {
+    /// Creates a Linear client authenticated with `api_key`.
     pub fn new(api_key: String) -> Self {
         Self {
             client: Client::new(),

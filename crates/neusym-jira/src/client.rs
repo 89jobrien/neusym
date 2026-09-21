@@ -1,3 +1,5 @@
+//! Jira REST implementation of the issue-provider boundary.
+
 use async_trait::async_trait;
 use neusym_core::{NeusymError, NormalizedIssue, Provider, Result, ports::IssueProvider};
 use reqwest::Client;
@@ -10,6 +12,7 @@ pub struct JiraClient {
 }
 
 impl JiraClient {
+    /// Creates a Jira client using basic authentication credentials.
     pub fn new(base_url: String, email: String, api_token: String) -> Self {
         Self {
             client: Client::new(),

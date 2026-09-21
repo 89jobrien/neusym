@@ -1,3 +1,5 @@
+//! Shared domain types, errors, and service ports for issue synchronization.
+
 pub mod error;
 pub mod ports;
 #[cfg(any(test, feature = "test-support"))]

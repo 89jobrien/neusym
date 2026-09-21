@@ -1,0 +1,10 @@
+{
+  "head_sha": "e58fc4c6408de1a61f9e6a15a6503b096cc8f6e2",
+  "crates": [
+    "neusym-core",
+    "neusym-jira",
+    "neusym-linear",
+    "neusym-mcp",
+    "neusym-sync"
+  ]
+}

@@ -1,3 +1,5 @@
+//! Serializable domain models shared by providers, sync services, and clients.
+
 use chrono::{DateTime, Utc};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};

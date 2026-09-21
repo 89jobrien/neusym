@@ -1,3 +1,5 @@
+//! In-memory provider and reusable conformance checks for adapter tests.
+
 use async_trait::async_trait;
 use std::sync::Mutex;
 
@@ -9,6 +11,7 @@ pub struct InMemoryProvider {
 }
 
 impl InMemoryProvider {
+    /// Creates a provider with no stored issues.
     pub fn new() -> Self {
         Self {
             issues: Mutex::new(vec![]),

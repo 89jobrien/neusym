@@ -1,3 +1,5 @@
+//! Error and diagnostic types shared across neusym crates.
+
 use miette::Diagnostic;
 use thiserror::Error;
 
@@ -53,6 +55,7 @@ pub enum NeusymError {
 
 /// Convert into crux's CruxErr for pipeline integration.
 impl NeusymError {
+    /// Wraps this error as a failed `neusym` pipeline step.
     pub fn into_crux_err(self) -> crux_types::error::CruxErr {
         crux_types::error::CruxErr::step_failed("neusym", self.to_string())
     }
