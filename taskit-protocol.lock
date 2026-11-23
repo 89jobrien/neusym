@@ -5,7 +5,7 @@
     {
       "name": "neusym-core-ports",
       "path": "crates/neusym-core/src/ports.rs",
-      "hash": "d3fb55bc0c62f68686a2a52281ed5d62a6458b923cf268bc394196b46946d056"
+      "hash": "fd09556a1438cb143c7f46c36d0b1f9edf3f9534f0c8bc34412d4815d6dbd9f9"
     }
   ]
 }

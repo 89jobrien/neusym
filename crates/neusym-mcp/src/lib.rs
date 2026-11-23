@@ -5,7 +5,7 @@ pub mod tools;
 
 use std::sync::Arc;
 
-use crux_types::crux_value::Crux;
+use crux_schema::crux_value::Crux;
 use crux_types::error::CruxErr;
 use miette::Report;
 
@@ -105,13 +105,15 @@ mod tests {
     use super::*;
     use chrono::Utc;
     use crux_types::id::CruxId;
-    use crux_types::step::{Step, StepKind, StepStatus};
+    use crux_types::step::{Step, StepKind, StepOrigin, StepStatus};
 
     fn step(name: &str) -> Step {
         Step {
+            stable_id: None,
             name: name.to_string(),
             kind: StepKind::Plain,
             status: StepStatus::Ok,
+            origin: StepOrigin::Live,
             confidence: 1.0,
             started_at: Utc::now(),
             duration_ms: 0,
@@ -119,8 +121,10 @@ mod tests {
             content_hash: None,
             output: None,
             error: None,
+            cited_reason: None,
             attempt: 1,
             events: vec![],
+            event_subscribers: Default::default(),
             metadata: Default::default(),
             findings: vec![],
         }
@@ -130,6 +134,7 @@ mod tests {
         Crux {
             id: CruxId::new(),
             agent: "test".to_string(),
+            pipeline_version: None,
             value: Ok(()),
             steps,
             children: vec![],

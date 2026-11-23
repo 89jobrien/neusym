@@ -1,7 +1,7 @@
 //! Provider, persistence, and service boundaries for synchronization workflows.
 
 use async_trait::async_trait;
-use crux_types::crux_value::Crux;
+use crux_schema::crux_value::Crux;
 
 use crate::{
     ConflictStrategy, Credential, Mapping, NormalizedIssue, Provider, ProviderHealthSummary,

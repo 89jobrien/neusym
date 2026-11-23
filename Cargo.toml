@@ -28,7 +28,8 @@ rmcp = { version = "0.1", features = ["server", "transport-io"] }
 miette = { version = "7", features = ["fancy"] }
 thiserror = "2"
 chrono = { version = "0.4", features = ["serde"] }
-crux-types = { path = "../crux/crates/crux-types" }
+crux-types = "0.5.0"
+crux-schema = "0.5.0"
 schemars = "0.8"
 async-trait = "0.1"
 clap = { version = "4", features = ["derive"] }

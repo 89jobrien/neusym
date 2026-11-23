@@ -15,6 +15,7 @@ tokio = { workspace = true }
 async-trait = { workspace = true }
 obfsck = { workspace = true }
 crux-types = { workspace = true }
+crux-schema = { workspace = true }
 
 [dev-dependencies]
 tempfile = "3"

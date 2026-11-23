@@ -6,10 +6,10 @@ use std::time::Instant;
 
 use async_trait::async_trait;
 use chrono::Utc;
-use crux_types::crux_value::Crux;
+use crux_schema::crux_value::Crux;
 use crux_types::error::CruxErr;
 use crux_types::id::CruxId;
-use crux_types::step::{Step, StepKind, StepStatus};
+use crux_types::step::{Step, StepKind, StepOrigin, StepStatus};
 use neusym_core::ports::{
     CredentialResolver, HealthCheck, IssueProvider, MappingStore, OutputStore, ProviderQuery,
     SyncOperations,
@@ -547,9 +547,11 @@ fn default_provider_factory(creds: &Credential) -> Box<dyn IssueProvider> {
 
 fn sync_step(name: &str, status: StepStatus, output: Option<serde_json::Value>) -> Step {
     Step {
+        stable_id: None,
         name: name.to_string(),
         kind: StepKind::Plain,
         status,
+        origin: StepOrigin::Live,
         confidence: 1.0,
         started_at: Utc::now(),
         duration_ms: 0,
@@ -557,8 +559,10 @@ fn sync_step(name: &str, status: StepStatus, output: Option<serde_json::Value>) 
         content_hash: None,
         output,
         error: None,
+        cited_reason: None,
         attempt: 1,
         events: vec![],
+        event_subscribers: Default::default(),
         metadata: BTreeMap::new().into_iter().collect(),
         findings: vec![],
     }
@@ -574,6 +578,7 @@ fn crux_ok<T>(value: T, steps: Vec<Step>, started_at: chrono::DateTime<Utc>) -> 
     Crux {
         id: CruxId::new(),
         agent: "neusym-sync".to_string(),
+        pipeline_version: None,
         value: Ok(value),
         steps,
         children: vec![],
@@ -586,6 +591,7 @@ fn crux_err<T>(error: CruxErr, steps: Vec<Step>, started_at: chrono::DateTime<Ut
     Crux {
         id: CruxId::new(),
         agent: "neusym-sync".to_string(),
+        pipeline_version: None,
         value: Err(error),
         steps,
         children: vec![],

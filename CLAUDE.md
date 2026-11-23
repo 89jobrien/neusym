@@ -22,9 +22,9 @@ Rust edition 2024. Dual licensed MIT OR Apache-2.0.
 
 ## Prerequisites
 
-`crux-types` is a path dependency at `../crux/crates/crux-types`. The
-[crux](https://github.com/89jobrien/crux) repo must be cloned alongside
-neusym at `~/dev/crux`.
+`crux-types` and `crux-schema` come from crates.io (`0.5.0`, pinned in the
+workspace `Cargo.toml`). `Crux<T>` lives in `crux_schema::crux_value`; crux-types
+0.5.0 no longer has a `crux_value` module. No local crux checkout is needed.
 
 ## Architecture
 

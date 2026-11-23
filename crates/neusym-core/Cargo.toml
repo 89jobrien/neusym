@@ -15,6 +15,7 @@ miette = { workspace = true }
 thiserror = { workspace = true }
 chrono = { workspace = true }
 crux-types = { workspace = true }
+crux-schema = { workspace = true }
 schemars = { workspace = true }
 async-trait = { workspace = true }
 clap = { workspace = true, optional = true }

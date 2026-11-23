@@ -1,9 +1,9 @@
 //! Low-level mapping creation and one-way issue push operations.
 
 use chrono::Utc;
-use crux_types::crux_value::Crux;
+use crux_schema::crux_value::Crux;
 use crux_types::id::CruxId;
-use crux_types::step::{Step, StepKind, StepStatus};
+use crux_types::step::{Step, StepKind, StepOrigin, StepStatus};
 use neusym_core::ports::{IssueProvider, MappingStore};
 use neusym_core::{
     IssueRef, Mapping, NormalizedIssue, Result, SyncDirection, SyncDisposition, SyncField,
@@ -64,15 +64,18 @@ impl SyncEngine {
         Ok(Crux {
             id: CruxId::new(),
             agent: "neusym-sync-engine".to_string(),
+            pipeline_version: None,
             value: Ok(SyncOutcome {
                 mapping_id: mapping.id.clone(),
                 disposition: SyncDisposition::UpdatedTarget,
                 applied_changes: vec![SyncField::Title, SyncField::Description, SyncField::Status],
             }),
             steps: vec![Step {
+                stable_id: None,
                 name: "push".to_string(),
                 kind: StepKind::Plain,
                 status: StepStatus::Ok,
+                origin: StepOrigin::Live,
                 confidence: 1.0,
                 started_at: Utc::now(),
                 duration_ms: 0,
@@ -80,8 +83,10 @@ impl SyncEngine {
                 content_hash: None,
                 output: None,
                 error: None,
+                cited_reason: None,
                 attempt: 1,
                 events: vec![],
+                event_subscribers: Default::default(),
                 metadata: std::collections::HashMap::new(),
                 findings: vec![],
             }],

@@ -27,6 +27,7 @@ async-trait = { workspace = true }
 clap = { workspace = true }
 obfsck = { workspace = true }
 crux-types = { workspace = true }
+crux-schema = { workspace = true }
 
 [dev-dependencies]
 chrono = { workspace = true }
