@@ -14,16 +14,16 @@ jobs:
     name: CI Pipeline
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           path: neusym
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: 89jobrien/crux
           path: crux
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: 89jobrien/obfsck
           path: obfsck
